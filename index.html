@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Underground Empire</title>
+<meta name="description" content="Aufbauspiel für Windows: Zeichne im Keller deine erste Sammlernote und baue daraus eine Druckerei auf vier Ebenen unter der Stadt.">
+<meta property="og:title" content="Underground Empire">
+<meta property="og:description" content="Eine Druckerei. Vier Ebenen. Kein Tageslicht. Aufbauspiel für Windows.">
+<meta property="og:image" content="https://bixingb.github.io/underground-empire/bilder/gleis.jpg">
+<link rel="icon" href="bilder/icon.svg">
+<style>
+@font-face{font-family:Barlow;src:url(schrift/BarlowCondensed-SemiBold.ttf);font-weight:600;font-display:swap}
+@font-face{font-family:Barlow;src:url(schrift/BarlowCondensed-Medium.ttf);font-weight:500;font-display:swap}
+@font-face{font-family:Inter;src:url(schrift/Inter.woff2);font-weight:100 900;font-display:swap}
+:root{--keller:#2b1a12;--halle:#232a27;--station:#0f3427;--kristall:#1f1346;--papier:#f1e6cb;--tinte:#231a12;--hell:#f6ecd6;--lampe:#f2a93b}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--keller);color:var(--hell);color-scheme:dark;font:17px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+img{display:block;max-width:100%}
+h1,h2,h3{font-family:Barlow,"Arial Narrow",sans-serif;font-weight:600;line-height:1.05;margin:0;text-wrap:balance}
+h2{font-size:clamp(34px,4.4vw,52px)}
+h3{font-size:26px}
+p{margin:0;max-width:62ch}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--lampe);outline-offset:3px}
+.breit{max-width:1240px;margin-inline:auto;padding-inline:max(5vw,16px)}
+
+header{position:sticky;top:0;z-index:5;background:var(--keller)}
+header .breit{display:flex;align-items:center;gap:28px;height:60px}
+header a{text-decoration:none;font:500 19px Barlow,"Arial Narrow",sans-serif;padding-block:12px}
+header a:hover{color:var(--lampe)}
+header .marke{display:flex;align-items:center;gap:10px;font-weight:600;font-size:22px;margin-right:auto}
+header .marke img{width:32px;height:32px}
+
+.knopf{display:inline-flex;flex-direction:column;background:var(--lampe);color:#22160a;text-decoration:none;padding:14px 28px;border-radius:4px;font:600 26px/1.1 Barlow,"Arial Narrow",sans-serif}
+.knopf small{font:500 14px/1.4 Inter,system-ui,sans-serif;margin-top:4px}
+.knopf:hover{background:#ffbf5c}
+.knopf:active{transform:translateY(1px)}
+
+.auftakt{position:relative;min-height:min(78vh,720px);display:grid;align-items:end;background:#0c2119}
+.auftakt>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:62% 50%}
+.auftakt::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0b1d17f0 0,#0b1d17b0 34%,#0b1d1700 66%)}
+.auftakt .breit{position:relative;z-index:1;width:100%;padding-block:48px 56px;display:grid;gap:20px;justify-items:start}
+h1{font-size:clamp(52px,9vw,112px);line-height:.92}
+.auftakt p{font-size:20px;max-width:34ch}
+
+.noten{background:var(--papier);color:var(--tinte);padding-block:clamp(48px,7vw,96px)}
+.vergleich{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,5vw,72px);align-items:center}
+.vergleich div:first-child{display:grid;gap:18px}
+.blatt{position:relative;aspect-ratio:2;box-shadow:0 18px 40px -18px #4a331b;touch-action:pan-y}
+.blatt img{position:absolute;inset:0;width:100%;height:100%}
+.blatt .oben{clip-path:inset(0 0 0 var(--s,46%))}
+.blatt::after{content:"";position:absolute;top:-10px;bottom:-10px;left:var(--s,46%);width:4px;margin-left:-2px;background:var(--tinte)}
+.regler{width:100%;height:44px;margin:14px 0 0;accent-color:#a4491d;cursor:ew-resize}
+.zeile{display:flex;justify-content:space-between;font-size:15px}
+.serien{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-top:clamp(36px,5vw,64px)}
+.serien img{width:100%;box-shadow:0 10px 22px -12px #4a331b}
+
+.schacht{position:relative}
+.ebene{position:relative;padding-bottom:clamp(40px,6vw,80px)}
+.ebene>img{width:100%;height:clamp(260px,37vw,560px);object-fit:cover}
+.ebene .breit{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1.1fr);gap:12px clamp(24px,4vw,64px);align-items:start;padding-top:32px}
+.tiefe{font:600 clamp(54px,7vw,92px)/.85 Barlow,"Arial Narrow",sans-serif;color:var(--lampe);white-space:nowrap}
+.k{background:var(--keller)}.h{background:var(--halle)}.s{background:var(--station)}.c{background:var(--kristall)}
+
+.zahlen{background:var(--kristall);padding-bottom:clamp(48px,7vw,96px)}
+.zahlen dl{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:24px;margin:0;border-top:1px solid #6a55b5;padding-top:32px}
+.zahlen dt{font-size:15px;order:2}
+.zahlen dl div{display:flex;flex-direction:column}
+.zahlen dd{margin:0;font:600 clamp(40px,5vw,64px)/1 Barlow,"Arial Narrow",sans-serif}
+.fenster{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin-top:48px}
+figure{margin:0}
+figcaption{font-size:15px;margin-top:10px;max-width:56ch}
+
+.laden{background:var(--papier);color:var(--tinte);padding-block:clamp(48px,7vw,96px)}
+.laden .breit{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:clamp(32px,6vw,88px)}
+.laden .links{display:grid;gap:24px;justify-items:start;align-content:start}
+ol{margin:0;padding-left:1.3em;display:grid;gap:12px;max-width:60ch}
+ol::marker{font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:16px;margin-top:16px}
+th,td{text-align:left;vertical-align:top;padding:10px 0;border-bottom:1px solid #cdb98c}
+th{width:38%;font-weight:600;padding-right:16px}
+details{margin-top:20px;font-size:15px}
+summary{cursor:pointer;padding-block:10px}
+code{overflow-wrap:anywhere;font-size:14px}
+
+footer{background:var(--keller);font-size:15px;padding-block:32px}
+footer .breit{display:flex;flex-wrap:wrap;gap:8px 32px;justify-content:space-between}
+
+@media(max-width:860px){
+ .vergleich,.laden .breit,.fenster{grid-template-columns:minmax(0,1fr)}
+ .serien{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ .ebene .breit{grid-template-columns:minmax(0,1fr)}
+ .zahlen dl{grid-template-columns:repeat(2,minmax(0,1fr))}
+ header .breit{gap:18px}
+}
+@media(max-width:560px){
+ header a:not(.marke):not(.holen){display:none}
+ .auftakt::after{background:linear-gradient(0deg,#0b1d17f5 20%,#0b1d1799 60%,#0b1d1722)}
+ .knopf{width:100%}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header><div class="breit">
+  <a class="marke" href="#start"><img src="bilder/icon.svg" alt="">Underground Empire</a>
+  <a href="#noten">Noten</a>
+  <a href="#ebenen">Ebenen</a>
+  <a class="holen" href="#laden">Download</a>
+</div></header>
+
+<main>
+<section class="auftakt" id="start">
+  <img src="bilder/gleis.jpg" alt="Ein langes Förderband mit bunten Sammlernoten läuft durch eine alte, grün gekachelte U-Bahn-Station.">
+  <div class="breit">
+    <h1>Underground<br>Empire</h1>
+    <p>Eine Druckerei. Vier Ebenen. Kein Tageslicht. Ein Aufbauspiel für Windows.</p>
+    <a class="knopf" href="https://github.com/BixingB/underground-empire/releases/download/v1.0.0/UndergroundEmpire-1.0.0-Windows.zip">Spiel herunterladen<small>Version 1.0.0, ZIP, 297 MB</small></a>
+  </div>
+</section>
+
+<section class="noten" id="noten"><div class="breit">
+  <div class="vergleich">
+    <div>
+      <h2>Die erste Note ist krumm, aber deine</h2>
+      <p>Du beginnst mit einem Zeichentisch, Zeitungspapier und sechzig Lumen. Jede Note zeichnest du anfangs von Hand. Mit besserem Papier, Farbe, Prägung und Prüfung wird aus der Skizze ein begehrtes Sammlerstück.</p>
+      <p>Alle Währungen sind frei erfunden. Kunden mit eigenem Geschmack, Aufträge und wechselnde Kurse bestimmen, was sie wert sind.</p>
+    </div>
+    <div>
+      <div class="blatt" id="blatt">
+        <img src="bilder/skizze.jpg" alt="Moosling-Note als Bleistiftskizze">
+        <img class="oben" src="bilder/druck.jpg" alt="Dieselbe Moosling-Note, sauber gedruckt">
+      </div>
+      <input class="regler" id="regler" type="range" min="0" max="100" value="46" aria-label="Skizze und Druck vergleichen">
+      <div class="zeile"><span>Von Hand gezeichnet</span><span>Aus der Druckstraße</span></div>
+    </div>
+  </div>
+  <div class="serien" id="serien"></div>
+</div></section>
+
+<div class="schacht" id="ebenen">
+  <section class="ebene k">
+    <img loading="lazy" src="bilder/keller.jpg" alt="Gewölbekeller aus Ziegeln mit Zeichentisch, Regalen und zwei Lampen">
+    <div class="breit"><div class="tiefe">−6 m</div><h2>Alter Keller</h2><p>Ziegel, Tropfwasser, Anfängerglück. Hier stehen Zeichentisch und Handpresse, und hier läuft die erste Reihe, die ohne dich druckt.</p></div>
+  </section>
+  <section class="ebene h">
+    <img loading="lazy" src="bilder/halle.jpg" alt="Fabrikhalle mit Rollenbändern, Druckmaschinen und Laufkran">
+    <div class="breit"><div class="tiefe">−26 m</div><h2>Maschinenhalle</h2><p>Eine Fabrikhalle, die jemand unter der Stadt vergessen hat. Platz für Offsetdruck, Förderbänder, Sortierer und Transportroboter.</p></div>
+  </section>
+  <section class="ebene s">
+    <img loading="lazy" src="bilder/station.jpg" alt="Grün gekachelte U-Bahn-Station mit Druckmaschinen auf dem Bahnsteig">
+    <div class="breit"><div class="tiefe">−46 m</div><h2>Vergessene Station</h2><p>Bahnsteig Null. Hier fährt nichts mehr ab. Dafür gibt es vierundvierzig Meter Platz für Druckstraßen, Labore und Tresore.</p></div>
+  </section>
+  <section class="ebene c">
+    <img loading="lazy" src="bilder/kathedrale.jpg" alt="Violett leuchtende Kristallkathedrale mit fantastischen Maschinen">
+    <div class="breit"><div class="tiefe">−66 m</div><h2>Kristallkathedrale</h2><p>Der tiefste Ort der Stadt. Er leuchtet, und er hat gewartet. Danach kannst du neu gründen und mit Vermächtnis stärker beginnen.</p></div>
+  </section>
+</div>
+
+<section class="zahlen"><div class="breit">
+  <dl>
+    <div><dt>Maschinen</dt><dd>35</dd></div>
+    <div><dt>Räume</dt><dd>17</dd></div>
+    <div><dt>Notenserien</dt><dd>16</dd></div>
+    <div><dt>Missionen</dt><dd>71</dd></div>
+    <div><dt>Forschungen</dt><dd>82</dd></div>
+  </dl>
+  <div class="fenster">
+    <figure><img loading="lazy" src="bilder/markt.jpg" alt="Marktfenster mit Kursverlauf und Verkauf"><figcaption>Am Markt schwanken Kurs und Nachfrage. Wer zu viel auf einmal verkauft, drückt den Preis.</figcaption></figure>
+    <figure><img loading="lazy" src="bilder/lager.jpg" alt="Lagerfenster mit verschiedenen Notenserien"><figcaption>Im Lager siehst du Serie, Qualität und das beste Angebot für jede Note.</figcaption></figure>
+  </div>
+</div></section>
+
+<section class="laden" id="laden"><div class="breit">
+  <div class="links">
+    <h2>Herunterladen und losdrucken</h2>
+    <a class="knopf" href="https://github.com/BixingB/underground-empire/releases/download/v1.0.0/UndergroundEmpire-1.0.0-Windows.zip">Für Windows herunterladen<small>Version 1.0.0, ZIP, 297 MB</small></a>
+    <ol>
+      <li>ZIP-Datei herunterladen, mit der rechten Maustaste anklicken und »Alle extrahieren« wählen.</li>
+      <li>Im Ordner <b>UndergroundEmpire</b> die Datei <b>UndergroundEmpire.exe</b> starten. Die .pck-Datei muss daneben liegen bleiben.</li>
+      <li>Das Spiel ist nicht signiert, deshalb kann Windows beim ersten Start warnen. Über »Weitere Informationen« und »Trotzdem ausführen« geht es weiter.</li>
+      <li>Der allererste Start dauert etwas länger, weil das Spiel die Grafik vorbereitet.</li>
+    </ol>
+  </div>
+  <div>
+    <h3>Was dein PC braucht</h3>
+    <table>
+      <tr><th>System</th><td>Windows 10 oder 11, 64 Bit</td></tr>
+      <tr><th>Grafikkarte</th><td>Mit Direct3D 12</td></tr>
+      <tr><th>Arbeitsspeicher</th><td>8 GB</td></tr>
+      <tr><th>Speicherplatz</th><td>Rund 400 MB, zum Entpacken 700 MB</td></tr>
+      <tr><th>Steuerung</th><td>Maus und Tastatur, Tasten frei belegbar</td></tr>
+      <tr><th>Sprache</th><td>Deutsch</td></tr>
+    </table>
+    <details><summary>Prüfsumme der ZIP-Datei (SHA-256)</summary><code id="summe">E1DD48C3B85A331F1778069B52CFF17A9213CAD29E245278089F333F02A0E5FE</code></details>
+  </div>
+</div></section>
+</main>
+
+<footer><div class="breit">
+  <span>Alle Währungen, Orte und Personen im Spiel sind frei erfunden. Sammlerstücke, kein Zahlungsmittel.</span>
+  <span>Schriften: <a href="schrift/OFL-BarlowCondensed.txt">Barlow Condensed</a>, <a href="schrift/OFL-Inter.txt">Inter</a></span>
+</div></footer>
+
+<script>
+{
+  const noten = ['Kellerkauz', 'Laternion', 'Kesselbon', 'Sporolus', 'Falterschein', 'Taktum', 'Grublux', 'Quallion'];
+  document.getElementById('serien').innerHTML = noten.map(n => `<img loading="lazy" src="bilder/note-${n.toLowerCase()}.jpg" alt="Sammlernote ${n}">`).join('');
+  const blatt = document.getElementById('blatt'), regler = document.getElementById('regler');
+  const setze = v => { regler.value = v; blatt.style.setProperty('--s', regler.value + '%'); };
+  regler.addEventListener('input', () => setze(regler.value));
+  blatt.addEventListener('pointermove', e => { const r = blatt.getBoundingClientRect(); setze((e.clientX - r.left) / r.width * 100); });
+}
+</script>
+</body>
+</html>
